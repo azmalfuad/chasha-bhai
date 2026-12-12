@@ -35,7 +35,7 @@
       canvas.height = 240;
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Field greenness trend');
-      canvas.style.cssText = 'width:100%;max-width:640px;height:240px;display:none;background:#fffdf8;border-radius:12px;';
+      canvas.style.cssText = 'width:100%;max-width:640px;height:240px;display:none;background:#fff;border-radius:10px;';
       spark.insertAdjacentElement('afterend', canvas);
     }
     return canvas;
@@ -49,7 +49,7 @@
     btn.id = 'satCsvBtn';
     btn.type = 'button';
     btn.textContent = 'সবুজতা ইতিহাস CSV নামান';
-    btn.style.cssText = 'margin:8px 0 0;padding:8px 14px;border-radius:999px;border:1px solid rgba(42,53,40,.18);background:#fffdf8;font:inherit;cursor:pointer;';
+    btn.style.cssText = 'margin:8px 0 0;padding:8px 14px;border-radius:10px;border:1px solid #d2d2ca;background:#fff;min-height:36px;font:inherit;cursor:pointer;';
     btn.hidden = true;
     btn.addEventListener('click', downloadCsv);
     spark.parentNode.insertBefore(btn, spark.nextSibling);

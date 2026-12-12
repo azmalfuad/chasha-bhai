@@ -24,7 +24,7 @@
   function feedbackRow(diagId) {
     var box = document.createElement('div');
     box.id = 'cbFeedback';
-    box.style.cssText = 'margin:14px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed rgba(42,53,40,.22);background:rgba(255,253,248,.7);font-size:14px;';
+    box.style.cssText = 'margin:14px 0 0;padding:12px 14px;border-radius:10px;border:1px solid #e4e4de;background:#fafaf8;font-size:14px;';
     var q = document.createElement('div');
     q.textContent = 'এই ফলাফল কি ঠিক মনে হচ্ছে?';
     q.style.cssText = 'font-weight:600;margin-bottom:8px;';
@@ -49,7 +49,7 @@
       var inp = document.createElement('input');
       inp.type = 'text'; inp.maxLength = 80;
       inp.placeholder = 'আসলে কী রোগ ছিল? (জানা থাকলে লিখুন)';
-      inp.style.cssText = 'flex:1;min-width:180px;padding:8px 12px;border-radius:999px;border:1px solid rgba(42,53,40,.2);font:inherit;';
+      inp.style.cssText = 'flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid #d2d2ca;font:inherit;';
       var ok = document.createElement('button');
       ok.type = 'button'; ok.className = 'pill amber'; ok.textContent = 'পাঠান'; ok.style.cursor = 'pointer';
       ok.addEventListener('click', function () { send('wrong', inp.value.trim()); });

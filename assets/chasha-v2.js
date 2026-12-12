@@ -23,7 +23,7 @@
   function drawField() {
     markers.forEach(m => m.remove()); markers = [];
     if (poly) { poly.remove(); poly = null; }
-    pts.forEach(p => markers.push(L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#c8924a', fillOpacity: 1 }).addTo(satMap)));
+    pts.forEach(p => markers.push(L.circleMarker(p, { radius: 5, color: '#fff', weight: 2, fillColor: '#8a5a0c', fillOpacity: 1 }).addTo(satMap)));
     if (pts.length >= 3) poly = L.polygon(pts, { color: '#ebd232', weight: 2, fillOpacity: 0.12 }).addTo(satMap);
     else if (pts.length === 1) poly = L.circle(pts[0], { radius: 50, color: '#ebd232', weight: 2, fillOpacity: 0.12 }).addTo(satMap);
     document.getElementById('satRun').disabled = pts.length === 0 || pts.length === 2;
@@ -107,15 +107,15 @@
   function spark(series) {
     const svg = document.getElementById('satSpark');
     const ok = series.filter(s => s.usable).slice().reverse();
-    if (ok.length < 2) { svg.innerHTML = '<text x="10" y="60" font-size="12" fill="#5b6b57">ট্রেন্ড দেখাতে অন্তত ২টি মেঘমুক্ত ছবি দরকার</text>'; return; }
+    if (ok.length < 2) { svg.innerHTML = '<text x="10" y="60" font-size="12" fill="#656b62">ট্রেন্ড দেখাতে অন্তত ২টি মেঘমুক্ত ছবি দরকার</text>'; return; }
     const t0 = new Date(ok[0].date).getTime(), t1 = new Date(ok[ok.length - 1].date).getTime() || t0 + 1;
     const X = s => 10 + 270 * (new Date(s.date).getTime() - t0) / Math.max(1, t1 - t0);
     const Y = v => 110 - 100 * Math.max(0, Math.min(1, v));
     const line = (key, color, dash) => { const p = ok.filter(s => s[key] != null).map(s => `${X(s).toFixed(1)},${Y(s[key]).toFixed(1)}`); return p.length > 1 ? `<polyline points="${p.join(' ')}" fill="none" stroke="${color}" stroke-width="2.4" ${dash ? 'stroke-dasharray="5 4"' : ''} vector-effect="non-scaling-stroke"/>` : ''; };
     const dots = ok.map(s => `<circle cx="${X(s).toFixed(1)}" cy="${Y(s.ndvi).toFixed(1)}" r="3" fill="#4f6b48"><title>${s.date}: সবুজতা ${score(s.ndvi)}/১০০</title></circle>`).join('');
-    const grid = [0.2, 0.4, 0.6, 0.8].map(v => `<line x1="10" x2="282" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(42,53,40,.1)"/><text x="288" y="${Y(v) + 3}" font-size="8" fill="#5b6b57">${bn(Math.round(v * 100))}</text>`).join('');
-    svg.innerHTML = grid + line('neighbour_ndvi', '#c8924a', true) + line('ndvi', '#4f6b48') + dots
-      + `<text x="10" y="119" font-size="8" fill="#5b6b57">${ok[0].date}</text><text x="232" y="119" font-size="8" fill="#5b6b57">${ok[ok.length - 1].date}</text>`;
+    const grid = [0.2, 0.4, 0.6, 0.8].map(v => `<line x1="10" x2="282" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(42,53,40,.1)"/><text x="288" y="${Y(v) + 3}" font-size="8" fill="#656b62">${bn(Math.round(v * 100))}</text>`).join('');
+    svg.innerHTML = grid + line('neighbour_ndvi', '#8a5a0c', true) + line('ndvi', '#2c6a3e') + dots
+      + `<text x="10" y="119" font-size="8" fill="#656b62">${ok[0].date}</text><text x="232" y="119" font-size="8" fill="#656b62">${ok[ok.length - 1].date}</text>`;
   }
 
   // lazy init maps when visible
@@ -199,7 +199,7 @@
       list.innerHTML = '';
       if (!d.cells.length) list.innerHTML = `<li class="muted">এখনো কোনো এলাকায় প্রকাশযোগ্য রিপোর্ট নেই। (মোট ${bn(d.total_reports)}টি রিপোর্ট; গোপনীয়তার জন্য ৩টির কম রিপোর্টের এলাকা লুকানো)</li>`;
       d.cells.forEach(c => {
-        const color = c.alert === 'RISING' ? '#b66b4a' : c.alert === 'ACTIVE' ? '#c8924a' : '#7a9471';
+        const color = c.alert === 'RISING' ? '#b66b4a' : c.alert === 'ACTIVE' ? '#8a5a0c' : '#7a9471';
         if (obLayer) L.circle([c.lat, c.lon], { radius: 5500, color, fillColor: color, fillOpacity: 0.35, weight: 1 }).bindPopup(`<b>${esc(c.top[0].disease)}</b><br>${bn(c.n)}টি রিপোর্ট (৭ দিনে ${bn(c.last7)})`).addTo(obLayer);
         const li = document.createElement('li');
         li.innerHTML = `<span><b>${esc(c.top.map(t => t.disease).join(', '))}</b><br><span class="muted">${c.lat.toFixed(1)}°, ${c.lon.toFixed(1)}° গ্রিড</span></span><span class="pill ${c.alert === 'RISING' ? 'red' : c.alert === 'ACTIVE' ? 'amber' : ''}">${{ RISING: 'বাড়ছে', ACTIVE: 'সক্রিয়', WATCH: 'নজরে' }[c.alert]} · ${bn(c.n)}</span>`;
