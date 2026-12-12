@@ -104,7 +104,7 @@
           <span>লাইভ স্ক্যান</span>
         </button>
       </div>
-      <input type="file" id="fileInput" accept="image/*" />
+      <input type="file" id="fileInput" accept="image/*" aria-label="ফসলের ছবি বাছাই করুন" />
     </div>
     <div class="scan-options" id="scanOptions">
       <label>ফসল:
@@ -503,6 +503,8 @@
   }
 
   // ============ TOAST NOTIFICATIONS ============
+  // titles/messages are plain text and may carry server or browser error strings: never inject as HTML
+  const escToast = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function showToast(type, title, msg, duration = 5500) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
@@ -516,8 +518,8 @@
     toast.innerHTML = `
       <div class="toast-icon"><svg viewBox="0 0 24 24">${icons[type] || icons.info}</svg></div>
       <div class="toast-body">
-        <div class="toast-title">${title}</div>
-        <div class="toast-msg">${msg}</div>
+        <div class="toast-title">${escToast(title)}</div>
+        <div class="toast-msg">${escToast(msg)}</div>
       </div>
     `;
     container.appendChild(toast);

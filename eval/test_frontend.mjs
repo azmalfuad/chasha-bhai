@@ -148,6 +148,14 @@ section('Touch targets');
   check('primary controls are at least 40px tall (44px on phones)', /min-height:40px/.test(css.ui) && /min-height:44px/.test(css.ui));
 }
 
+section('Robustness');
+{
+  const h = pages['index.html'];
+  const t = h.slice(h.indexOf('function showToast'), h.indexOf('function showToast') + 900);
+  check('toast title and message are HTML-escaped (server/browser error text is untrusted)', /escToast\(title\)/.test(t) && /escToast\(msg\)/.test(t) && !/\$\{(title|msg)\}/.test(t));
+  check('every form control is labelled (file input included)', /id="fileInput"[^>]*aria-label=/.test(h));
+}
+
 section('Device adaptation');
 {
   for (const f of ['index.html', 'docs/index.html'])
