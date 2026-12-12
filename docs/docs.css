@@ -158,3 +158,16 @@ footer{text-align:left;max-width:1120px;margin:0 auto;color:var(--ink-soft);font
 :root[data-theme="dark"] header nav button.app{color:var(--accent)}
 :root[data-theme="dark"] pre{background:#0b0c0d}
 :root[data-theme="dark"] ::selection{background:rgba(163,230,53,.30);color:#fff}
+
+/* ===== device adaptation (phones, notches, tablets, landscape, large screens) ===== */
+html{-webkit-tap-highlight-color:transparent}
+button,a,summary,input,select,[role="button"]{touch-action:manipulation}
+img,video,canvas,svg{max-width:100%}
+.bar{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+main,footer{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+@media(max-width:520px){.bar{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}main,footer{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}}
+@media(max-width:340px){.bar{gap:8px}.theme-switch button{width:30px;height:30px}.brand .full{display:none}}
+@media(max-height:520px) and (orientation:landscape){:root{--nav-h:52px}.deck{max-height:none}}
+@media(pointer:coarse){.theme-switch button{width:40px;height:40px}}
+@media(min-width:1600px){.bar,main,footer{max-width:1320px}html{font-size:106.25%}}
+@media(min-width:2000px){.bar,main,footer{max-width:1500px}html{font-size:118.75%}}
