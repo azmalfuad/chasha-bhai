@@ -588,6 +588,13 @@
   function handleFile() {
     const file = fileInput.files[0];
     if (!file) return;
+    // drag-and-drop bypasses the picker's accept="image/*", so check the type here too
+    const isImage = /^image\//.test(file.type) || (!file.type && /\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name));
+    if (!isImage) {
+      fileInput.value = '';
+      showToast('error', 'ছবি নয়', 'অনুগ্রহ করে একটি ছবির ফাইল (JPG, PNG বা WEBP) নির্বাচন করুন।');
+      return;
+    }
     if (file.size > 10 * 1024 * 1024) {
       showToast('error', 'ছবি অনেক বড়', 'অনুগ্রহ করে ১০ MB এর কম ছবি নির্বাচন করুন।');
       return;

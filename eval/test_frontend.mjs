@@ -84,6 +84,16 @@ section('Element-id contract between scripts and index.html');
   check('critical ids still present', required.every(i => htmlIds.has(i)), required.filter(i => !htmlIds.has(i)).join(', '));
 }
 
+// ---------------------------------------------------------------- behaviour guards (source-level)
+section('Upload validation');
+{
+  const h = pages['index.html'];
+  const fn = h.slice(h.indexOf('function handleFile()'), h.indexOf('// ============ DISEASE API CALL'));
+  check('handleFile rejects non-image files (drag-and-drop bypasses accept="image/*")', /isImage/.test(fn) && /image\\\//.test(fn) && /showToast\('error'/.test(fn));
+  check('handleFile still enforces the 10 MB limit', /10 \* 1024 \* 1024/.test(fn));
+  check('non-image rejection happens before the file is read', fn.indexOf('isImage') > -1 && fn.indexOf('isImage') < fn.indexOf('new FileReader'));
+}
+
 // ---------------------------------------------------------------- PWA
 section('PWA files');
 {
