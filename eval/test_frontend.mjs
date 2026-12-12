@@ -138,6 +138,16 @@ for (const [k, src] of Object.entries(css)) {
   check('hooks the JS relies on exist in markup', ['reveal', 'reveal-v2', 'dropzone', 'scanner-view', 'scan-corner', 'div-cap'].every(c => classes.has(c)), used.join(','));
 }
 
+section('Touch targets');
+{
+  const size = re => { const m = re.exec(css.ui); return m ? [+m[1], +m[2]] : null; };
+  const d = size(/\.theme-switch button\{width:(\d+)px;height:(\d+)px/);
+  const m = size(/@media \(max-width:640px\)\{\.theme-switch button\{width:(\d+)px;height:(\d+)px/);
+  check('theme switch buttons are at least 32x32 on desktop', !!d && d[0] >= 32 && d[1] >= 32, String(d));
+  check('theme switch buttons are at least 34x34 on phones', !!m && m[0] >= 34 && m[1] >= 34, String(m));
+  check('primary controls are at least 40px tall (44px on phones)', /min-height:40px/.test(css.ui) && /min-height:44px/.test(css.ui));
+}
+
 // ---------------------------------------------------------------- tokens + contrast
 section('Design tokens: light/dark parity and contrast');
 function tokens(src, selectorRe) {
