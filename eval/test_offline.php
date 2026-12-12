@@ -71,8 +71,14 @@ $o['wh_first'] = store_webhook_once('k1'); $o['wh_again'] = store_webhook_once('
 echo json_encode($o);
 PHPCODE;
     $tmp2 = "$tmp/$drv"; @mkdir($tmp2, 0775, true);
-    $cmd = 'CB_ROOT=' . escapeshellarg(dirname(__DIR__)) . ' DATA_DIR=' . escapeshellarg($tmp2) . ' STORE_DRIVER=' . $drv . ' ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code);
-    $o = json_decode((string)shell_exec($cmd), true) ?: [];
+    // Run the child without a shell so this works on Windows as well as Linux (no "VAR=x cmd" syntax).
+    $script = "$tmp2/child.php";
+    file_put_contents($script, "<?php\n" . $code);
+    $env = array_merge(getenv(), ['CB_ROOT' => dirname(__DIR__), 'DATA_DIR' => $tmp2, 'STORE_DRIVER' => $drv]);
+    $proc = proc_open([PHP_BINARY, $script], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
+    $out = '';
+    if (is_resource($proc)) { $out = (string)stream_get_contents($pipes[1]); stream_get_contents($pipes[2]); fclose($pipes[1]); fclose($pipes[2]); proc_close($proc); }
+    $o = json_decode($out, true) ?: [];
     check("driver is $drv", ($o['driver'] ?? '') === $drv, json_encode($o));
     check('diagnosis id issued', !empty($o['id_ok']));
     check('only a 0.1° grid cell is stored (no exact GPS)', !empty($o['cell_only']));
