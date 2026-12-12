@@ -148,6 +148,24 @@ section('Touch targets');
   check('primary controls are at least 40px tall (44px on phones)', /min-height:40px/.test(css.ui) && /min-height:44px/.test(css.ui));
 }
 
+section('Device adaptation');
+{
+  for (const f of ['index.html', 'docs/index.html'])
+    check(`${f}: viewport meta has viewport-fit=cover (notched phones)`, /name="viewport"[^>]*viewport-fit=cover/.test(pages[f]));
+  check('index.html: pinch-zoom is not disabled', !/user-scalable=(no|0)/.test(pages['index.html']) && !/maximum-scale=1(\.0)?["\s,]/.test(pages['index.html']));
+  for (const [name, c] of [['ui', css.ui], ['docs', readFileSync(join(ROOT, 'docs/docs.css'), 'utf8')]]) {
+    check(`${name}: respects safe-area insets`, /env\(safe-area-inset-left/.test(c) && /env\(safe-area-inset-right/.test(c));
+    check(`${name}: has a landscape / short-viewport rule`, /max-height:520px\) and \(orientation:landscape\)/.test(c));
+    check(`${name}: has a coarse-pointer rule`, /pointer:coarse/.test(c));
+    check(`${name}: scales up for 1600px+ and 2000px+ screens`, /min-width:1600px/.test(c) && /min-width:2000px/.test(c));
+    check(`${name}: has a very-small-screen rule (<=340px)`, /max-width:3[24]0px/.test(c));
+  }
+  check('ui: tablet band (641-960px) is handled', /min-width:641px\) and \(max-width:960px/.test(css.ui));
+  check('ui: dynamic viewport units used with a vh fallback', /100dvh/.test(css.ui) && /100vh/.test(css.ui));
+  check('ui: mobile menu can scroll on short screens', /\.mobile-menu\{max-height:calc\(100vh/.test(css.ui) && /overflow-y:auto/.test(css.ui));
+  check('ui: touch-action manipulation on controls (no 300ms delay)', /touch-action:manipulation/.test(css.ui));
+}
+
 // ---------------------------------------------------------------- tokens + contrast
 section('Design tokens: light/dark parity and contrast');
 function tokens(src, selectorRe) {
