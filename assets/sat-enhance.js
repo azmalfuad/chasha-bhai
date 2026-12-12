@@ -35,7 +35,7 @@
       canvas.height = 240;
       canvas.setAttribute('role', 'img');
       canvas.setAttribute('aria-label', 'Field greenness trend');
-      canvas.style.cssText = 'width:100%;max-width:640px;height:240px;display:none;background:#fff;border-radius:10px;';
+      canvas.style.cssText = 'width:100%;max-width:640px;height:240px;display:none;background:transparent;border-radius:10px;';
       spark.insertAdjacentElement('afterend', canvas);
     }
     return canvas;
@@ -49,7 +49,7 @@
     btn.id = 'satCsvBtn';
     btn.type = 'button';
     btn.textContent = 'সবুজতা ইতিহাস CSV নামান';
-    btn.style.cssText = 'margin:8px 0 0;padding:8px 14px;border-radius:10px;border:1px solid #d2d2ca;background:#fff;min-height:36px;font:inherit;cursor:pointer;';
+    btn.style.cssText = 'margin:8px 0 0;padding:8px 14px;border-radius:10px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);min-height:36px;font:inherit;cursor:pointer;';
     btn.hidden = true;
     btn.addEventListener('click', downloadCsv);
     spark.parentNode.insertBefore(btn, spark.nextSibling);
@@ -103,6 +103,9 @@
     if (spark) spark.style.display = 'none';
     canvas.style.display = 'block';
     if (chart) { chart.destroy(); chart = null; }
+    var cs = getComputedStyle(document.documentElement);
+    window.Chart.defaults.color = cs.getPropertyValue('--ink-soft').trim() || '#656b62';
+    window.Chart.defaults.borderColor = cs.getPropertyValue('--line').trim() || '#e4e4de';
     chart = new window.Chart(canvas.getContext('2d'), {
       type: 'line',
       data: {
@@ -111,15 +114,15 @@
           {
             label: 'জমির সবুজতা (NDVI)',
             data: ok.map(function (s) { return s.ndvi; }),
-            borderColor: '#4f6b48',
-            backgroundColor: 'rgba(79,107,72,.15)',
+            borderColor: '#3f9a5c',
+            backgroundColor: 'rgba(63,154,92,.15)',
             tension: 0.2,
             pointRadius: 3
           },
           {
             label: 'আশেপাশের জমি',
             data: ok.map(function (s) { return s.neighbour_ndvi; }),
-            borderColor: '#c8924a',
+            borderColor: '#c4872a',
             borderDash: [5, 4],
             tension: 0.2,
             pointRadius: 2,

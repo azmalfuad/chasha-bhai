@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#ffffff">
+<script src="../assets/theme.js"></script>
 <link rel="stylesheet" href="docs.css">
 
 </head>
@@ -22,6 +23,7 @@
     <button data-tab="status">Live status</button>
     <button class="app" onclick="location.href='../index.html'">Open app →</button>
   </nav>
+  <div class="theme-switch" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="false" title="Light theme" aria-label="Light theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button><button type="button" data-theme-set="dark" aria-pressed="false" title="Dark theme" aria-label="Dark theme"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
 </div></header>
 
 <main id="main">
@@ -240,11 +242,13 @@ let tx = null; const deck = document.getElementById('deck');
 deck.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
 deck.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(cur + (dx < 0 ? 1 : -1)); tx = null; });
 // mermaid
-let mm = false;
+let mm = false, mmN = 0;
 const MM = { mmArch: "flowchart LR\n  U[Farmer phone<br/>PWA \u00b7 Bangla voice] -->|photo, GPS, field polygon| P[PHP API<br/>shared host]\n  P -->|vision + JSON schema| X[(LLM<br/>fast multimodal LLM / reasoning LLM)]\n  P -->|forecast + geocode| O[(Open-Meteo)]\n  P -->|/ndvi proxy, 6 h cache| S[FastAPI satellite service<br/>Render / Railway]\n  S -->|STAC search| E[(Element84 Earth Search)]\n  S -->|COG windowed reads| C[(Sentinel-2 L2A on AWS)]\n  P --> K[(Curated KB<br/>17 cited docs, BM25)]\n  P --> Q[(Outbreak store<br/>k-anonymous grid)]\n  M[MCP server<br/>5 tools] --> P\n  A[Any AI agent] --> M", mmFlow: "sequenceDiagram\n  participant F as Farmer\n  participant W as Web app\n  participant API as disease.php\n  participant G as Vision LLM\n  participant OM as Open-Meteo rules\n  F->>W: photo (+ optional location, drawn field)\n  W->>W: downscale \u22641280 px JPEG\n  W->>API: image, lat/lon, field{level, attribution}\n  API->>API: validate MIME, size, pixels, rate-limit\n  API->>G: strict JSON schema request (cached system prompt)\n  G-->>API: crop, disease, category, confidence, evidence, differential\n  API->>OM: last 72 h + next 72 h leaf-wetness / rain / heat\n  OM-->>API: disease-type weather support (\u22121\u2026+1)\n  API->>API: fuse(photo, weather, satellite) \u2192 band, agreement, why[]\n  API->>API: pesticide guard \u00b7 KB citations \u00b7 safety block \u00b7 optional anonymous report\n  API-->>W: verdict + explainability + sources\n  W-->>F: fusion card \u00b7 Bangla TTS \u00b7 \"ask copilot\"" };
 async function renderMermaid() { if (mm || !window.mermaid) return; mm = true;
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'base', themeVariables: { primaryColor: '#e8f2eb', primaryBorderColor: '#2c6a3e', lineColor: '#656b62', fontFamily: 'Inter, Hind Siliguri, sans-serif', fontSize: '14px' } });
-  for (const [id, def] of Object.entries(MM)) { try { const { svg } = await mermaid.render(id + 'Svg', def); document.getElementById(id).innerHTML = svg; } catch (e) { document.getElementById(id).innerHTML = '<pre>' + def.replace(/</g, '&lt;') + '</pre>'; console.warn(e); } } }
+  const dk = document.documentElement.dataset.theme === 'dark';
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'loose', theme: 'base', themeVariables: dk ? { darkMode: true, background: '#1a1b1c', primaryColor: '#222a14', primaryTextColor: '#ececea', primaryBorderColor: '#a3e635', lineColor: '#a0a39b', secondaryColor: '#202122', tertiaryColor: '#1a1b1c', noteBkgColor: '#202122', noteTextColor: '#ececea', actorBkg: '#222a14', actorBorder: '#a3e635', actorTextColor: '#ececea', signalColor: '#a0a39b', signalTextColor: '#ececea', textColor: '#ececea', fontFamily: 'Inter, Hind Siliguri, sans-serif', fontSize: '14px' } : { primaryColor: '#e8f2eb', primaryBorderColor: '#2c6a3e', lineColor: '#656b62', fontFamily: 'Inter, Hind Siliguri, sans-serif', fontSize: '14px' } });
+  for (const [id, def] of Object.entries(MM)) { try { const { svg } = await mermaid.render(id + 'Svg' + (++mmN), def); document.getElementById(id).innerHTML = svg; } catch (e) { document.getElementById(id).innerHTML = '<pre>' + def.replace(/</g, '&lt;') + '</pre>'; console.warn(e); } } }
+document.addEventListener('themechange', () => { if (!mm) return; mm = false; if (document.getElementById('paper').classList.contains('on')) renderMermaid(); });
 // status
 const API = '../api';
 async function timed(url) { const t = performance.now(); try { const r = await fetch(url, { cache: 'no-store' }); const j = await r.json().catch(() => ({})); return { ok: r.ok, code: r.status, ms: Math.round(performance.now() - t), j }; } catch (e) { return { ok: false, code: 'ERR', ms: Math.round(performance.now() - t), j: {} }; } }
